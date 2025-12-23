@@ -7,12 +7,10 @@ local spawnedObject = nil
 local spawnedObjectStep = -1
 local oldModel = nil 
 
--- Variáveis do Evento Especial
 local specialCoords = nil
 local specialObject = nil
-local specialHint = nil -- Nova variável para a dica especial
+local specialHint = nil 
 
--- Função de Texto na Tela
 function drawTxt(text, font, x, y, scale, r, g, b, a)
     SetTextFont(font)
     SetTextScale(scale, scale)
@@ -24,9 +22,6 @@ function drawTxt(text, font, x, y, scale, r, g, b, a)
     DrawText(x, y)
 end
 
--- ====================================================================================
--- EVENTOS SEQUENCIAIS (NORMAL)
--- ====================================================================================
 RegisterNetEvent("nodus_natal:syncProgress")
 AddEventHandler("nodus_natal:syncProgress", function(etapaSalva)
     etapaAtiva = etapaSalva
@@ -58,13 +53,10 @@ AddEventHandler("nodus_natal:proximaDica", function(proximaEtapa)
     end
 end)
 
--- ====================================================================================
--- EVENTO ESPECIAL (ALEATÓRIO / SURPRESA)
--- ====================================================================================
 RegisterNetEvent("nodus_natal:iniciarEventoEspecial")
 AddEventHandler("nodus_natal:iniciarEventoEspecial", function(coords, dica)
     specialCoords = coords
-    specialHint = dica -- Salva a dica recebida
+    specialHint = dica
     
     local blip = AddBlipForCoord(coords.x, coords.y, coords.z)
     SetBlipSprite(blip, 1)
@@ -88,9 +80,6 @@ AddEventHandler("nodus_natal:removerEventoEspecial", function()
     end
 end)
 
--- ====================================================================================
--- TRANSFORMAÇÃO
--- ====================================================================================
 RegisterNetEvent("nodus_natal:aplicarSkin")
 AddEventHandler("nodus_natal:aplicarSkin", function(modelName)
     local ped = PlayerPedId()
@@ -116,20 +105,15 @@ AddEventHandler("nodus_natal:aplicarSkin", function(modelName)
     TriggerServerEvent("nodus_natal:reapplySkin")
 end)
 
--- ====================================================================================
--- THREAD PRINCIPAL
--- ====================================================================================
 CreateThread(function()
     while true do
         local sleep = 1000
         local ped = PlayerPedId()
         local p = GetEntityCoords(ped)
 
-        -- 1. Lógica do Evento Sequencial (Pessoal)
         if etapaAtiva > 0 and Config.Locations[etapaAtiva] then
             sleep = 0
             
-            -- Dica Normal (Branca) - Posição 0.93 (Rodapé)
             local textoDica = Config.Locations[etapaAtiva].dica
             drawTxt("~y~PISTA ATUAL:~w~ " .. textoDica, 4, 0.5, 0.93, 0.50, 255, 255, 255, 200)
 
@@ -166,11 +150,9 @@ CreateThread(function()
             if spawnedObject and DoesEntityExist(spawnedObject) then DeleteEntity(spawnedObject); spawnedObject = nil end
         end
 
-        -- 2. Lógica do Evento Especial (Global)
         if specialCoords then
-            if sleep > 0 then sleep = 500 end -- Se não tiver dica normal, roda a 500, senão mantém 0
+            if sleep > 0 then sleep = 500 end 
             
-            -- SE TIVER DICA ESPECIAL, MOSTRA NA TELA (Laranja) - Posição 0.88 (Acima da normal)
             if specialHint then
                 sleep = 0
                 drawTxt("~p~EVENTO ESPECIAL:~w~ " .. specialHint, 4, 0.5, 0.88, 0.50, 255, 180, 50, 255)
@@ -210,7 +192,6 @@ CreateThread(function()
     end
 end)
 
--- Função auxiliar de animação
 function playAnim(ped)
     local animDict = Config.Animation.dict
     RequestAnimDict(animDict)

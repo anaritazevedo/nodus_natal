@@ -7,7 +7,6 @@ local ITEM_COIN       = Config.ItemCoin
 local isCollecting = {}
 local specialEventActive = false
 
--- Comando /playNatal
 RegisterCommand("playNatal", function(source)
     local user_id = vRP.getUserId(source)
     if not user_id or not vRP.hasPermission(user_id, PERMISSAO_ADMIN) then
@@ -17,7 +16,6 @@ RegisterCommand("playNatal", function(source)
     TriggerClientEvent("nodus_natal:dicaGlobal", -1, Config.Locations[1].dica)
 end)
 
--- Comando /eventosurpresa (AGORA USA A LISTA ESPECIAL)
 RegisterCommand("eventosurpresa", function(source)
     local user_id = vRP.getUserId(source)
     if not user_id or not vRP.hasPermission(user_id, PERMISSAO_ADMIN) then
@@ -32,16 +30,13 @@ RegisterCommand("eventosurpresa", function(source)
 
     specialEventActive = true
     
-    -- Sorteia da lista SpecialLocations
     local randIndex = math.random(#Config.SpecialLocations)
     local loc = Config.SpecialLocations[randIndex]
 
-    -- Envia coords e a DICA ESPECIAL
     TriggerClientEvent("nodus_natal:iniciarEventoEspecial", -1, loc.coords, loc.dica)
     TriggerClientEvent("Notify", -1, "verde", "<b>PRESENTE ESPECIAL!</b><br>Evento iniciado!<br>Olhe a dica no topo da tela!", 15000)
 end)
 
--- Coleta Normal
 RegisterNetEvent("nodus_natal:coletouPresente")
 AddEventHandler("nodus_natal:coletouPresente", function(etapa)
     local src = source
@@ -59,7 +54,6 @@ AddEventHandler("nodus_natal:coletouPresente", function(etapa)
     SetTimeout(5000, function() isCollecting[user_id] = nil end)
 end)
 
--- Coleta Especial
 RegisterNetEvent("nodus_natal:coletouEspecial")
 AddEventHandler("nodus_natal:coletouEspecial", function()
     local src = source
@@ -97,7 +91,6 @@ AddEventHandler("nodus_natal:coletouEspecial", function()
     TriggerClientEvent("nodus_natal:removerEventoEspecial", -1)
 end)
 
--- Restaurar Skin
 RegisterServerEvent("nodus_natal:reapplySkin")
 AddEventHandler("nodus_natal:reapplySkin",function()
     local source = source
